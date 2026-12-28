@@ -1,5 +1,5 @@
 /*
- * Kinosvit — особистий плагін для Lampa, версія 0.18
+ * Kinosvit — особистий плагін для Lampa, версія 0.19
  * Для Geotex GTX-R10i Pro (Lampa 1.14.1).
  *
  * Один плагін замість зоопарку:
@@ -15,7 +15,7 @@
     if (window.plugin_moi_filmy_ready) return;
     window.plugin_moi_filmy_ready = true;
 
-    var VERSION = '0.18';
+    var VERSION = '0.19';
     var ARCHIVE = 'https://archive.org';
 
     function wikiVariants(path, heights) {
@@ -170,6 +170,22 @@
         });
     }
 
+
+    function playMagnet(item) {
+        var server = String(storageGet('kinosvit_torrserver', '') || 'http://127.0.0.1:8090').trim().replace(/\/$/, '');
+        var m = String(item.url).match(/btih:([a-z0-9]+)/i);
+        var hash = m ? m[1] : '';
+        if (!hash) { noty('Не бачу хешу в magnet-посиланні'); return; }
+        noty('Передаю торент у TorrServer…');
+        $.ajax({
+            url: server + '/torrents', method: 'POST', contentType: 'application/json',
+            data: JSON.stringify({ action: 'add', link: item.url, title: item.title, save_to_db: false })
+        }).always(function () {
+            playDirect({ title: item.title, subtitle: item.subtitle,
+                url: server + '/stream/film?link=' + hash + '&index=1&play' });
+        });
+    }
+
     function play(item) {
         if (item.variants && item.variants.length) {
             var qualities = {};
@@ -179,6 +195,7 @@
             });
         }
         else if ((item.archiveId || item.archiveIds) && !item.url) playArchive(item);
+        else if (item.url && /^magnet:/i.test(item.url)) playMagnet(item);
         else if (item.url) playDirect(item);
     }
 
@@ -378,6 +395,17 @@
                 },
                 onChange: function () {
                     editText('Мої посилання', 'moi_filmy_my_links', 'Посилання збережено');
+                }
+            });
+            Lampa.SettingsApi.addParam({
+                component: 'kinosvit',
+                param: { name: 'kinosvit_edit_torr', type: 'button', default: '' },
+                field: {
+                    name: 'Адреса TorrServer',
+                    description: 'Для magnet-посилань, наприклад http://127.0.0.1:8090'
+                },
+                onChange: function () {
+                    editText('Адреса TorrServer', 'kinosvit_torrserver', 'Адресу TorrServer збережено');
                 }
             });
         } catch (e) {}
