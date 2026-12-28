@@ -1,5 +1,5 @@
 /*
- * Kinosvit — особистий плагін для Lampa, версія 0.7
+ * Kinosvit — особистий плагін для Lampa, версія 0.8
  * Для Geotex GTX-R10i Pro (Lampa 1.14.1).
  *
  * Один плагін замість зоопарку:
@@ -15,24 +15,36 @@
     if (window.plugin_moi_filmy_ready) return;
     window.plugin_moi_filmy_ready = true;
 
-    var VERSION = '0.7';
+    var VERSION = '0.8';
     var ARCHIVE = 'https://archive.org';
+
+    function wikiVariants(path, heights) {
+        return heights.map(function (h) {
+            var q = h >= 2000 ? '4K' : h >= 1000 ? 'FHD' : h >= 700 ? 'HD' : h + 'p';
+            return {
+                title: q + ' · ' + h + 'p · WEBM',
+                subtitle: 'Wikimedia Commons · відкритий файл',
+                quality: q,
+                url: 'https://upload.wikimedia.org/wikipedia/commons/transcoded/' + path + '.' + h + 'p.vp9.webm'
+            };
+        });
+    }
 
     var OPEN_FILMS = [
         {
             title: 'Big Buck Bunny (2008)',
-            subtitle: 'Мультфільм без слів · CC BY 3.0 · обери розмір файла',
-            archiveIds: ['big-buck-bunny-2008-4k-60fps', 'BigBuckBunnyFULLHD60FPS', 'BigBuckBunny_124']
+            subtitle: 'Мультфільм без слів · CC BY 3.0 · обери якість',
+            variants: wikiVariants('c/c0/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm', [2160, 1440, 1080, 720, 480])
         },
         {
             title: 'Sintel (2010)',
-            subtitle: 'Фентезі, 15 хв · CC BY 3.0 · обери розмір файла',
-            archiveId: 'Sintel'
+            subtitle: 'Фентезі, 15 хв · CC BY 3.0 · обери якість',
+            variants: wikiVariants('f/f1/Sintel_movie_4K.webm/Sintel_movie_4K.webm', [1440, 1080, 720, 480])
         },
         {
             title: 'Tears of Steel (2012)',
-            subtitle: 'Фантастика, 12 хв · CC BY 3.0 · обери розмір файла',
-            archiveId: 'tears_of_steel'
+            subtitle: 'Фантастика, 12 хв · CC BY 3.0 · обери якість',
+            variants: wikiVariants('1/10/Tears_of_Steel_in_4k_-_Official_Blender_Foundation_release.webm/Tears_of_Steel_in_4k_-_Official_Blender_Foundation_release.webm', [1440, 1080, 720, 480])
         }
     ];
 
@@ -147,7 +159,14 @@
     }
 
     function play(item) {
-        if ((item.archiveId || item.archiveIds) && !item.url) playArchive(item);
+        if (item.variants && item.variants.length) {
+            var qualities = {};
+            item.variants.forEach(function (v) { if (!qualities[v.quality]) qualities[v.quality] = v.url; });
+            showSelect(item.title + ' · формат і якість', item.variants, function (file) {
+                playDirect({ title: item.title, subtitle: item.subtitle, url: file.url, qualities: qualities });
+            });
+        }
+        else if ((item.archiveId || item.archiveIds) && !item.url) playArchive(item);
         else if (item.url) playDirect(item);
     }
 
