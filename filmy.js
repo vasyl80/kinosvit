@@ -1,5 +1,5 @@
 /*
- * Kinosvit — особистий плагін для Lampa, версія 0.4
+ * Kinosvit — особистий плагін для Lampa, версія 0.5
  * Для Geotex GTX-R10i Pro (Lampa 1.14.1).
  *
  * Один плагін замість зоопарку:
@@ -15,7 +15,7 @@
     if (window.plugin_moi_filmy_ready) return;
     window.plugin_moi_filmy_ready = true;
 
-    var VERSION = '0.4';
+    var VERSION = '0.5';
     var ARCHIVE = 'https://archive.org';
 
     var OPEN_FILMS = [
@@ -91,16 +91,16 @@
         $.getJSON(ARCHIVE + '/metadata/' + encodeURIComponent(item.archiveId))
             .done(function (data) {
                 var files = (data.files || []).filter(function (f) {
-                    return /\.(mp4|m4v)$/i.test(f.name || '');
+                    return /\.(mp4|m4v)$/i.test(f.name || '') && Number(f.size || 0) > 1048576;
                 });
                 if (!files.length) { noty('Для цього фільму немає MP4-файлу'); return; }
                 files.sort(function (a, b) { return Number(a.size || 0) - Number(b.size || 0); });
                 var items = files.slice(0, 8).map(function (f) {
                     var mb = f.size ? Math.round(Number(f.size) / 1048576) + ' МБ' : '';
                     return {
-                        title: f.format || f.name,
+                        title: (f.width && f.height ? f.width + 'x' + f.height + ' · ' : '') + (f.format || f.name),
                         subtitle: mb,
-                        url: ARCHIVE + '/download/' + encodeURIComponent(item.archiveId) + '/' + encodeURIComponent(f.name)
+                        url: ARCHIVE + '/download/' + encodeURIComponent(item.archiveId) + '/' + String(f.name).split('/').map(encodeURIComponent).join('/')
                     };
                 });
                 if (items.length === 1) {
