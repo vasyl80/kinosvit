@@ -1,5 +1,5 @@
 /*
- * Перезавантаження — особистий плагін для Lampa, версія 1.0
+ * Перезавантаження — особистий плагін для Lampa, версія 1.1
  * Кнопка «Перезавантажити» в головному меню: повністю перезавантажує Lampa,
  * щоб підхопити оновлення плагінів без виходу із застосунку.
  */
@@ -9,10 +9,10 @@
     if (window.plugin_reload_ready) return;
     window.plugin_reload_ready = true;
 
-    var VERSION = '1.0';
+    var VERSION = '1.1';
     var ICON = '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-        '<path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
-        '<path d="M20 3v4h-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        '<path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="#e53935" stroke-width="2" stroke-linecap="round"/>' +
+        '<path d="M20 3v4h-4" stroke="#e53935" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
     function reload() {
         if (window.Lampa && Lampa.Noty && Lampa.Noty.show) Lampa.Noty.show('Перезавантажую Lampa…');
@@ -55,7 +55,7 @@
         if (Lampa.Menu && Lampa.Menu.addButton) {
             Lampa.Menu.addButton(ICON, 'Перезавантажити', ask);
         } else if (window.$) {
-            var btn = $('<li class="menu__item selector"><div class="menu__text">Перезавантажити</div></li>');
+            var btn = $('<li class="menu__item selector"><div class="menu__text" style="color:#e53935">Перезавантажити</div></li>');
             btn.on('hover:enter', ask);
             $('.menu .menu__list').eq(0).append(btn);
         }
