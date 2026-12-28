@@ -1,5 +1,5 @@
 /*
- * Kinosvit — особистий плагін для Lampa, версія 0.8
+ * Kinosvit — особистий плагін для Lampa, версія 0.9
  * Для Geotex GTX-R10i Pro (Lampa 1.14.1).
  *
  * Один плагін замість зоопарку:
@@ -15,7 +15,7 @@
     if (window.plugin_moi_filmy_ready) return;
     window.plugin_moi_filmy_ready = true;
 
-    var VERSION = '0.8';
+    var VERSION = '0.9';
     var ARCHIVE = 'https://archive.org';
 
     function wikiVariants(path, heights) {
@@ -371,6 +371,62 @@
         } catch (e) {}
     }
 
+
+    function normTitle(t) {
+        return String(t || '').toLowerCase().replace(/[^a-zа-яіїєґ0-9]+/gi, ' ').trim();
+    }
+
+    function titleMatches(itemTitle, movie) {
+        var a = normTitle(itemTitle);
+        if (!a) return false;
+        var names = [movie.title, movie.name, movie.original_title, movie.original_name];
+        return names.some(function (n) {
+            var b = normTitle(n);
+            return b && (a.indexOf(b) >= 0 || b.indexOf(a) >= 0);
+        });
+    }
+
+    function searchInKinosvit(movie) {
+        var found = [];
+        OPEN_FILMS.forEach(function (f) { if (titleMatches(f.title, movie)) found.push(f); });
+        myLinks().forEach(function (f) { if (titleMatches(f.title, movie)) found.push(f); });
+        var url = String(storageGet('moi_filmy_m3u_url', '') || '').trim();
+        function finish() {
+            if (found.length) {
+                showSelect('Kinosvit · ' + (movie.title || movie.name || ''), found, filmMenu);
+            } else {
+                showSelect('Kinosvit', [
+                    { title: 'У твоїх джерелах цього фільму поки немає', subtitle: 'Додай посилання або плейлист у налаштуваннях Kinosvit', action: 'none' },
+                    { title: 'Відкрити Kinosvit', action: 'main' }
+                ], function (c) { if (c.action === 'main') openMain(); });
+            }
+        }
+        if (!url) { finish(); return; }
+        noty('Kinosvit шукає у твоєму плейлисті…');
+        $.ajax({ url: url, dataType: 'text', timeout: 20000 })
+            .done(function (text) {
+                parseM3u(text).forEach(function (f) { if (titleMatches(f.title, movie)) found.push(f); });
+            })
+            .always(finish);
+    }
+
+    function addCardButton() {
+        if (!Lampa.Listener || !window.$) return;
+        Lampa.Listener.follow('full', function (e) {
+            if (e.type !== 'complite' && e.type !== 'complete') return;
+            try {
+                var render = e.object.activity.render();
+                var buttons = render.find('.full-start__buttons');
+                if (!buttons.length || buttons.find('.kinosvit-card-button').length) return;
+                var btn = $('<div class="full-start__button selector kinosvit-card-button" style="display:flex;align-items:center;gap:0.6em">' +
+                    '<span style="display:inline-flex;width:1.6em;height:1.6em">' + LOGO + '</span><span>Kinosvit</span></div>');
+                btn.find('svg').attr({ width: '100%', height: '100%' });
+                btn.on('hover:enter', function () { searchInKinosvit(e.data.movie || {}); });
+                buttons.append(btn);
+            } catch (err) {}
+        });
+    }
+
     function startPlugin() {
         if (!window.Lampa) return;
         try {
@@ -386,6 +442,7 @@
         } catch (e) {}
 
         addSettings();
+        addCardButton();
 
         if (Lampa.Menu && Lampa.Menu.addButton) {
             Lampa.Menu.addButton(LOGO, 'Kinosvit', openMain);
