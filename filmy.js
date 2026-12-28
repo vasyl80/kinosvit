@@ -1,5 +1,5 @@
 /*
- * «Мої фільми» — особистий плагін для Lampa, версія 0.3
+ * Kinosvit — особистий плагін для Lampa, версія 0.4
  * Для Geotex GTX-R10i Pro (Lampa 1.14.1).
  *
  * Один плагін замість зоопарку:
@@ -15,24 +15,24 @@
     if (window.plugin_moi_filmy_ready) return;
     window.plugin_moi_filmy_ready = true;
 
-    var VERSION = '0.3';
+    var VERSION = '0.4';
     var ARCHIVE = 'https://archive.org';
 
     var OPEN_FILMS = [
         {
             title: 'Big Buck Bunny (2008)',
-            subtitle: 'FHD · мультфільм без слів · CC BY 3.0',
-            url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'
+            subtitle: 'Мультфільм без слів · CC BY 3.0 · обери розмір файла',
+            archiveId: 'BigBuckBunny_124'
         },
         {
             title: 'Sintel (2010)',
-            subtitle: 'Фентезі, 15 хв · CC BY 3.0',
-            url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4'
+            subtitle: 'Фентезі, 15 хв · CC BY 3.0 · обери розмір файла',
+            archiveId: 'Sintel'
         },
         {
             title: 'Tears of Steel (2012)',
-            subtitle: 'Фантастика, 12 хв · CC BY 3.0',
-            url: 'https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8'
+            subtitle: 'Фантастика, 12 хв · CC BY 3.0 · обери розмір файла',
+            archiveId: 'tears_of_steel'
         }
     ];
 
@@ -94,7 +94,7 @@
                     return /\.(mp4|m4v)$/i.test(f.name || '');
                 });
                 if (!files.length) { noty('Для цього фільму немає MP4-файлу'); return; }
-                files.sort(function (a, b) { return Number(b.size || 0) - Number(a.size || 0); });
+                files.sort(function (a, b) { return Number(a.size || 0) - Number(b.size || 0); });
                 var items = files.slice(0, 8).map(function (f) {
                     var mb = f.size ? Math.round(Number(f.size) / 1048576) + ' МБ' : '';
                     return {
@@ -219,7 +219,7 @@
     function myPlaylist() {
         var url = String(storageGet('moi_filmy_m3u_url', '') || '').trim();
         if (!url) {
-            noty('Спершу впиши адресу свого M3U: Налаштування → Мої фільми');
+            noty('Спершу впиши адресу свого M3U: Налаштування → Kinosvit');
             return;
         }
         noty('Завантажую плейлист…');
@@ -244,7 +244,7 @@
     }
 
     function openMain() {
-        showSelect('Мої фільми · v' + VERSION, [
+        showSelect('Kinosvit · v' + VERSION, [
             { title: 'Класика онлайн', subtitle: 'Internet Archive · безкоштовно', action: 'archive' },
             { title: 'Відкриті фільми', subtitle: 'Blender Foundation · Creative Commons', action: 'open' },
             { title: 'Мій плейлист', subtitle: 'Твій M3U · фільтр 4K / FHD / HD', action: 'playlist' },
@@ -259,7 +259,7 @@
             } else if (item.action === 'playlist') {
                 myPlaylist();
             } else if (item.action === 'mine') {
-                showFilms('Мої посилання', myLinks(), 'Поки порожньо: Налаштування → Мої фільми');
+                showFilms('Мої посилання', myLinks(), 'Поки порожньо: Налаштування → Kinosvit');
             } else if (item.action === 'favs') {
                 var favs = storageGet('moi_filmy_favs', []);
                 showFilms('Обране', Array.isArray(favs) ? favs : [], 'В обраному поки порожньо');
@@ -270,27 +270,52 @@
         });
     }
 
+
+    var LOGO = '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect x="2.5" y="6" width="19" height="13" rx="2.5" stroke="currentColor" stroke-width="2"/>' +
+        '<path d="M2.5 10h19" stroke="currentColor" stroke-width="2"/>' +
+        '<path d="M7 6l2.5 4M12 6l2.5 4M17 6l2.5 4" stroke="currentColor" stroke-width="2"/>' +
+        '<path d="M10.2 12.6v4.3l3.8-2.15-3.8-2.15z" fill="currentColor"/></svg>';
+
+    function editText(title, key, doneText) {
+        if (!Lampa.Input || !Lampa.Input.edit) { noty('Введення тексту недоступне в цій збірці'); return; }
+        Lampa.Input.edit({
+            title: title,
+            value: String(storageGet(key, '') || ''),
+            free: true,
+            nosave: true
+        }, function (value) {
+            storageSet(key, String(value || '').trim());
+            noty(doneText);
+            try { Lampa.Controller.toggle('settings'); } catch (e) {}
+        });
+    }
+
     function addSettings() {
         if (!Lampa.SettingsApi || !Lampa.SettingsApi.addComponent) return;
         try {
-            Lampa.SettingsApi.addComponent({ component: 'moi_filmy', name: 'Мої фільми', icon: '' });
+            Lampa.SettingsApi.addComponent({ component: 'kinosvit', name: 'Kinosvit', icon: LOGO });
             Lampa.SettingsApi.addParam({
-                component: 'moi_filmy',
-                param: { name: 'moi_filmy_m3u_url', type: 'input', default: '' },
+                component: 'kinosvit',
+                param: { name: 'kinosvit_edit_m3u', type: 'button', default: '' },
                 field: {
                     name: 'Адреса мого M3U-плейлиста',
-                    description: 'Посилання на твій плейлист фільмів (.m3u / .m3u8)'
+                    description: 'Натисни, щоб вписати або змінити адресу (.m3u / .m3u8)'
                 },
-                onChange: function () {}
+                onChange: function () {
+                    editText('Адреса M3U-плейлиста', 'moi_filmy_m3u_url', 'Адресу плейлиста збережено');
+                }
             });
             Lampa.SettingsApi.addParam({
-                component: 'moi_filmy',
-                param: { name: 'moi_filmy_my_links', type: 'input', default: '' },
+                component: 'kinosvit',
+                param: { name: 'kinosvit_edit_links', type: 'button', default: '' },
                 field: {
                     name: 'Мої посилання на фільми',
-                    description: 'Кожне з нового рядка: Назва | https://.../film.mp4 | FHD'
+                    description: 'Натисни, щоб вписати: Назва | https://.../film.mp4 | FHD'
                 },
-                onChange: function () {}
+                onChange: function () {
+                    editText('Мої посилання', 'moi_filmy_my_links', 'Посилання збережено');
+                }
             });
         } catch (e) {}
     }
@@ -302,23 +327,19 @@
                 Lampa.Manifest.plugins = {
                     type: 'video',
                     version: VERSION,
-                    name: 'Мої фільми',
+                    name: 'Kinosvit',
                     description: 'Класика онлайн, власний плейлист і посилання. Без реклами.',
-                    component: 'moi_filmy'
+                    component: 'kinosvit'
                 };
             }
         } catch (e) {}
 
         addSettings();
 
-        var icon = '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-            '<rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="2"/>' +
-            '<path d="M10 9.5v5l4.5-2.5L10 9.5z" fill="currentColor"/></svg>';
-
         if (Lampa.Menu && Lampa.Menu.addButton) {
-            Lampa.Menu.addButton(icon, 'Мої фільми', openMain);
+            Lampa.Menu.addButton(LOGO, 'Kinosvit', openMain);
         } else if (window.$) {
-            var btn = $('<li class="menu__item selector"><div class="menu__text">Мої фільми</div></li>');
+            var btn = $('<li class="menu__item selector"><div class="menu__text">Kinosvit</div></li>');
             btn.on('hover:enter', openMain);
             $('.menu .menu__list').eq(0).append(btn);
         }
