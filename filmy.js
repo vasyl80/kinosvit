@@ -1,5 +1,5 @@
 /*
- * Kinosvit — особистий плагін для Lampa, версія 0.9
+ * Kinosvit — особистий плагін для Lampa, версія 0.10
  * Для Geotex GTX-R10i Pro (Lampa 1.14.1).
  *
  * Один плагін замість зоопарку:
@@ -15,7 +15,7 @@
     if (window.plugin_moi_filmy_ready) return;
     window.plugin_moi_filmy_ready = true;
 
-    var VERSION = '0.9';
+    var VERSION = '0.10';
     var ARCHIVE = 'https://archive.org';
 
     function wikiVariants(path, heights) {
@@ -411,20 +411,29 @@
     }
 
     function addCardButton() {
-        if (!Lampa.Listener || !window.$) return;
-        Lampa.Listener.follow('full', function (e) {
-            if (e.type !== 'complite' && e.type !== 'complete') return;
-            try {
-                var render = e.object.activity.render();
-                var buttons = render.find('.full-start__buttons');
-                if (!buttons.length || buttons.find('.kinosvit-card-button').length) return;
-                var btn = $('<div class="full-start__button selector kinosvit-card-button" style="display:flex;align-items:center;gap:0.6em">' +
-                    '<span style="display:inline-flex;width:1.6em;height:1.6em">' + LOGO + '</span><span>Kinosvit</span></div>');
-                btn.find('svg').attr({ width: '100%', height: '100%' });
-                btn.on('hover:enter', function () { searchInKinosvit(e.data.movie || {}); });
-                buttons.append(btn);
-            } catch (err) {}
-        });
+        if (!window.$) return;
+        function tryAdd(movie) {
+            var containers = $('.full-start__buttons, .full-start-new__buttons, .full__buttons');
+            if (!containers.length) return false;
+            var buttons = containers.first();
+            if (buttons.find('.kinosvit-card-button').length) return true;
+            var btn = $('<div class="full-start__button selector kinosvit-card-button" style="display:flex;align-items:center;gap:0.6em">' +
+                '<span style="display:inline-flex;width:1.6em;height:1.6em">' + LOGO + '</span><span>Kinosvit</span></div>');
+            btn.find('svg').attr({ width: '100%', height: '100%' });
+            btn.on('hover:enter', function () { searchInKinosvit(movie || {}); });
+            buttons.append(btn);
+            return true;
+        }
+        if (Lampa.Listener) {
+            Lampa.Listener.follow('full', function (e) {
+                if (e.type !== 'complite' && e.type !== 'complete') return;
+                var movie = (e.data && e.data.movie) || {};
+                var tries = 0;
+                var timer = setInterval(function () {
+                    if (tryAdd(movie) || ++tries > 20) clearInterval(timer);
+                }, 300);
+            });
+        }
     }
 
     function startPlugin() {
