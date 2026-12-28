@@ -1,5 +1,5 @@
 /*
- * Kinosvit — особистий плагін для Lampa, версія 0.14
+ * Kinosvit — особистий плагін для Lampa, версія 0.15
  * Для Geotex GTX-R10i Pro (Lampa 1.14.1).
  *
  * Один плагін замість зоопарку:
@@ -15,7 +15,7 @@
     if (window.plugin_moi_filmy_ready) return;
     window.plugin_moi_filmy_ready = true;
 
-    var VERSION = '0.14';
+    var VERSION = '0.15';
     var ARCHIVE = 'https://archive.org';
 
     function wikiVariants(path, heights) {
@@ -308,12 +308,12 @@
 
     function openMain() {
         showSelect('Kinosvit · v' + VERSION, [
-            { title: 'Класика онлайн', subtitle: 'Internet Archive · безкоштовно', action: 'archive' },
+            { icon: '🎞', title: 'Класика онлайн', subtitle: 'Internet Archive · безкоштовно', action: 'archive' },
             { title: 'Відкриті фільми', subtitle: 'Blender Foundation · Creative Commons', action: 'open' },
-            { title: 'Мій плейлист', subtitle: 'Твій M3U · фільтр 4K / FHD / HD', action: 'playlist' },
-            { title: 'Мої посилання', subtitle: 'Додані тобою вручну', action: 'mine' },
-            { title: '★ Обране', action: 'favs' },
-            { title: 'Історія перегляду', action: 'history' }
+            { icon: '📺', title: 'Мій плейлист', subtitle: 'Твій M3U · фільтр 4K / FHD / HD', action: 'playlist' },
+            { icon: '🔗', title: 'Мої посилання', subtitle: 'Додані тобою вручну', action: 'mine' },
+            { icon: '★', title: 'Обране', action: 'favs' },
+            { icon: '🕘', title: 'Історія перегляду', action: 'history' }
         ], function (item) {
             if (item.action === 'archive') {
                 showSelect('Класика онлайн', ARCHIVE_CATS, archiveList);
@@ -452,7 +452,7 @@
     function cardHtml(item) {
         var poster = item.poster
             ? '<img src="' + item.poster + '" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display=\'none\'">'
-            : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:1.4em;padding:0.5em;text-align:center">' + item.title + '</div>';
+            :  '<div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.4em;padding:0.5em;text-align:center"><div style="font-size:3em">' + (item.icon || '🎬') + '</div><div style="font-size:1.15em">' + item.title + '</div></div>';
         return '<div class="kinosvit-card selector" style="flex:0 0 15%;max-width:15%;margin:0 0.7% 1.2em;cursor:pointer;box-sizing:border-box">' +
             '<div style="width:100%;aspect-ratio:2/3;border-radius:0.7em;overflow:hidden;background:linear-gradient(160deg,#234,#112)">' + poster + '</div>' +
             '<div style="margin-top:0.45em;font-size:1em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + item.title + '</div>' +
@@ -477,11 +477,11 @@
                 html.append('<div style="font-size:1.3em;margin:1em 0 0.2em">Розділи</div>');
                 var row2 = $('<div style="display:flex;flex-wrap:wrap"></div>');
                 [
-                    { title: 'Класика онлайн', subtitle: 'Internet Archive', action: 'archive' },
-                    { title: 'Мій плейлист', subtitle: 'Твій M3U · 4K / FHD / HD', action: 'playlist' },
-                    { title: 'Мої посилання', subtitle: 'Додані тобою', action: 'mine' },
-                    { title: '★ Обране', subtitle: '', action: 'favs' },
-                    { title: 'Історія перегляду', subtitle: '', action: 'history' }
+                    { icon: '🎞', title: 'Класика онлайн', subtitle: 'Internet Archive', action: 'archive' },
+                    { icon: '📺', title: 'Мій плейлист', subtitle: 'Твій M3U · 4K / FHD / HD', action: 'playlist' },
+                    { icon: '🔗', title: 'Мої посилання', subtitle: 'Додані тобою', action: 'mine' },
+                    { icon: '★', title: 'Обране', subtitle: '', action: 'favs' },
+                    { icon: '🕘', title: 'Історія перегляду', subtitle: '', action: 'history' }
                 ].forEach(function (item) {
                     var card = $(cardHtml(item));
                     card.on('hover:enter', function () {
