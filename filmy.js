@@ -1,5 +1,5 @@
 /*
- * Kinosvit — особистий плагін для Lampa, версія 0.6
+ * Kinosvit — особистий плагін для Lampa, версія 0.7
  * Для Geotex GTX-R10i Pro (Lampa 1.14.1).
  *
  * Один плагін замість зоопарку:
@@ -15,14 +15,14 @@
     if (window.plugin_moi_filmy_ready) return;
     window.plugin_moi_filmy_ready = true;
 
-    var VERSION = '0.6';
+    var VERSION = '0.7';
     var ARCHIVE = 'https://archive.org';
 
     var OPEN_FILMS = [
         {
             title: 'Big Buck Bunny (2008)',
             subtitle: 'Мультфільм без слів · CC BY 3.0 · обери розмір файла',
-            archiveId: 'BigBuckBunny_124'
+            archiveIds: ['big-buck-bunny-2008-4k-60fps', 'BigBuckBunnyFULLHD60FPS', 'BigBuckBunny_124']
         },
         {
             title: 'Sintel (2010)',
@@ -83,41 +83,71 @@
 
     function playDirect(item) {
         remember(item);
-        Lampa.Player.play({ url: item.url, title: item.title });
+        var obj = { url: item.url, title: item.title };
+        if (item.qualities && Object.keys(item.qualities).length) obj.quality = item.qualities;
+        Lampa.Player.play(obj);
+    }
+
+    function qualityLabel(f) {
+        var h = Number(f.height || 0);
+        if (!h) {
+            var m = String(f.name || '').match(/(2160|1440|1080|720|480|360)p/i);
+            if (m) h = Number(m[1]);
+        }
+        if (h >= 2000) return '4K';
+        if (h >= 1000) return 'FHD';
+        if (h >= 700) return 'HD';
+        if (h) return h + 'p';
+        return 'Відео';
     }
 
     function playArchive(item) {
-        noty('Завантажую список файлів…');
-        $.getJSON(ARCHIVE + '/metadata/' + encodeURIComponent(item.archiveId))
-            .done(function (data) {
-                var files = (data.files || []).filter(function (f) {
-                    return /\.(mp4|m4v)$/i.test(f.name || '') && Number(f.size || 0) > 1048576;
-                });
-                if (!files.length) { noty('Для цього фільму немає MP4-файлу'); return; }
-                files.sort(function (a, b) { return Number(a.size || 0) - Number(b.size || 0); });
-                var items = files.slice(0, 8).map(function (f) {
-                    var mb = f.size ? Math.round(Number(f.size) / 1048576) + ' МБ' : '';
-                    return {
-                        title: (f.width && f.height ? f.width + 'x' + f.height + ' · ' : '') + (f.format || f.name),
-                        subtitle: mb,
-                        url: (data.server && data.dir
-                            ? 'https://' + data.server + data.dir + '/' + String(f.name).split('/').map(encodeURIComponent).join('/')
-                            : ARCHIVE + '/download/' + encodeURIComponent(item.archiveId) + '/' + String(f.name).split('/').map(encodeURIComponent).join('/'))
-                    };
-                });
-                if (items.length === 1) {
-                    playDirect({ title: item.title, subtitle: item.subtitle, url: items[0].url, archiveId: item.archiveId });
-                } else {
-                    showSelect(item.title + ' · обери файл', items, function (file) {
-                        playDirect({ title: item.title, subtitle: item.subtitle, url: file.url, archiveId: item.archiveId });
+        var ids = item.archiveIds || [item.archiveId];
+        noty('Завантажую перелік форматів і якості…');
+        var pending = ids.length, collected = [];
+        ids.forEach(function (id) {
+            $.getJSON(ARCHIVE + '/metadata/' + encodeURIComponent(id))
+                .done(function (data) {
+                    (data.files || []).forEach(function (f) {
+                        if (!/\.(mp4|m4v|mkv|webm)$/i.test(f.name || '')) return;
+                        if (Number(f.size || 0) <= 1048576) return;
+                        var ext = (String(f.name).match(/\.([a-z0-9]+)$/i) || [])[1] || '';
+                        var q = qualityLabel(f);
+                        var size = Number(f.size || 0);
+                        var sizeTxt = size >= 1073741824
+                            ? (size / 1073741824).toFixed(2) + ' ГБ'
+                            : Math.round(size / 1048576) + ' МБ';
+                        collected.push({
+                            title: q + (f.width && f.height ? ' · ' + f.width + '×' + f.height : '') + ' · ' + ext.toUpperCase(),
+                            subtitle: sizeTxt + (f.format ? ' · ' + f.format : ''),
+                            quality: q,
+                            height: Number(f.height || 0),
+                            size: size,
+                            url: (data.server && data.dir
+                                ? 'https://' + data.server + data.dir + '/' + String(f.name).split('/').map(encodeURIComponent).join('/')
+                                : ARCHIVE + '/download/' + encodeURIComponent(id) + '/' + String(f.name).split('/').map(encodeURIComponent).join('/'))
+                        });
                     });
-                }
-            })
-            .fail(function () { noty('Не вдалося отримати фільм з Internet Archive'); });
+                })
+                .always(function () {
+                    if (--pending > 0) return;
+                    if (!collected.length) { noty('Для цього фільму немає відеофайлу'); return; }
+                    collected.sort(function (a, b) {
+                        return (b.height - a.height) || (b.size - a.size);
+                    });
+                    var qualities = {};
+                    collected.forEach(function (c) {
+                        if (!qualities[c.quality]) qualities[c.quality] = c.url;
+                    });
+                    showSelect(item.title + ' · формат і якість', collected.slice(0, 12), function (file) {
+                        playDirect({ title: item.title, subtitle: item.subtitle, url: file.url, archiveId: item.archiveId || ids[0], qualities: qualities });
+                    });
+                });
+        });
     }
 
     function play(item) {
-        if (item.archiveId && !item.url) playArchive(item);
+        if ((item.archiveId || item.archiveIds) && !item.url) playArchive(item);
         else if (item.url) playDirect(item);
     }
 
