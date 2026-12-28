@@ -1,5 +1,5 @@
 /*
- * Kinosvit — особистий плагін для Lampa, версія 0.17
+ * Kinosvit — особистий плагін для Lampa, версія 0.18
  * Для Geotex GTX-R10i Pro (Lampa 1.14.1).
  *
  * Один плагін замість зоопарку:
@@ -15,7 +15,7 @@
     if (window.plugin_moi_filmy_ready) return;
     window.plugin_moi_filmy_ready = true;
 
-    var VERSION = '0.17';
+    var VERSION = '0.18';
     var ARCHIVE = 'https://archive.org';
 
     function wikiVariants(path, heights) {
@@ -453,7 +453,7 @@
         var poster = item.poster
             ? '<img src="' + item.poster + '" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display=\'none\'">'
             :  '<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.4em;padding:0.5em;text-align:center;box-sizing:border-box"><div style="font-size:3em">' + (item.icon || '🎬') + '</div><div style="font-size:1.15em">' + item.title + '</div></div>';
-        return '<div class="kinosvit-card selector" style="flex:0 0 11%;max-width:11%;margin:0 0.7% 1.2em;cursor:pointer;box-sizing:border-box">' +
+        return '<div class="kinosvit-card selector" style="flex:0 0 13%;max-width:13%;margin:0 0.7% 1.2em;cursor:pointer;box-sizing:border-box">' +
             '<div style="width:100%;aspect-ratio:2/3;position:relative;border-radius:0.7em;overflow:hidden;background:linear-gradient(160deg,#234,#112)">' + poster + '</div>' +
             '<div style="margin-top:0.45em;font-size:1em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + item.title + '</div>' +
             '<div style="opacity:0.65;font-size:0.85em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (item.subtitle || '') + '</div></div>';
@@ -462,8 +462,7 @@
     function addComponent() {
         if (!Lampa.Component || !Lampa.Component.add) return false;
         function KinosvitComponent(object) {
-            var scroll = new Lampa.Scroll({ mask: true, over: true });
-            var html = $('<div style="padding:0.8em 2em"></div>');
+            var html = $('<div style="padding:0.8em 2em 3em;height:100%;overflow-y:auto;box-sizing:border-box"></div>');
             this.create = function () {
                 html.append('<div style="font-size:1.3em;margin:0.8em 0 0.2em">Відкриті фільми · 4K / FHD</div>');
                 var row1 = $('<div style="display:flex;flex-wrap:wrap"></div>');
@@ -493,27 +492,26 @@
                     row2.append(card);
                 });
                 html.append(row2);
-                scroll.append(html);
-                return scroll.render();
+                return html;
             };
             this.start = function () {
                 Lampa.Controller.add('content', {
                     toggle: function () {
-                        Lampa.Controller.collectionSet(scroll.render());
-                        Lampa.Controller.collectionFocus(false, scroll.render());
+                        Lampa.Controller.collectionSet(html);
+                        Lampa.Controller.collectionFocus(false, html);
                     },
                     left: function () { if (Navigator.canmove('left')) Navigator.move('left'); else Lampa.Controller.toggle('menu'); },
                     right: function () { Navigator.move('right'); },
-                    up: function () { Navigator.move('up'); },
-                    down: function () { Navigator.move('down'); },
+                    up: function () { Navigator.move('up'); html[0].scrollTop -= 300; },
+                    down: function () { Navigator.move('down'); html[0].scrollTop += 300; },
                     back: function () { Lampa.Activity.backward(); }
                 });
                 Lampa.Controller.toggle('content');
             };
             this.pause = function () {};
             this.stop = function () {};
-            this.render = function () { return scroll.render(); };
-            this.destroy = function () { scroll.destroy(); html.remove(); };
+            this.render = function () { return html; };
+            this.destroy = function () { html.remove(); };
         }
         Lampa.Component.add('kinosvit', KinosvitComponent);
         return true;
