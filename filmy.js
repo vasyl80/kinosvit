@@ -1,5 +1,5 @@
 /*
- * Kinosvit — особистий плагін для Lampa, версія 0.12
+ * Kinosvit — особистий плагін для Lampa, версія 0.13
  * Для Geotex GTX-R10i Pro (Lampa 1.14.1).
  *
  * Один плагін замість зоопарку:
@@ -15,7 +15,7 @@
     if (window.plugin_moi_filmy_ready) return;
     window.plugin_moi_filmy_ready = true;
 
-    var VERSION = '0.12';
+    var VERSION = '0.13';
     var ARCHIVE = 'https://archive.org';
 
     function wikiVariants(path, heights) {
@@ -32,19 +32,31 @@
 
     var OPEN_FILMS = [
         {
-            title: 'Big Buck Bunny (2008)',
+            title: 'Big Buck Bunny (2008)', poster: 'https://commons.wikimedia.org/wiki/Special:FilePath/Big_buck_bunny_poster_big.jpg?width=400',
             subtitle: 'Мультфільм без слів · CC BY 3.0 · обери якість',
             variants: wikiVariants('c/c0/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm', [2160, 1440, 1080, 720, 480])
         },
         {
-            title: 'Sintel (2010)',
+            title: 'Sintel (2010)', poster: 'https://commons.wikimedia.org/wiki/Special:FilePath/Sintel_poster.jpg?width=400',
             subtitle: 'Фентезі, 15 хв · CC BY 3.0 · обери якість',
             variants: wikiVariants('f/f1/Sintel_movie_4K.webm/Sintel_movie_4K.webm', [1440, 1080, 720, 480])
         },
         {
-            title: 'Tears of Steel (2012)',
+            title: 'Tears of Steel (2012)', poster: 'https://commons.wikimedia.org/wiki/Special:FilePath/Tears_of_Steel_poster.jpg?width=400',
             subtitle: 'Фантастика, 12 хв · CC BY 3.0 · обери якість',
             variants: wikiVariants('1/10/Tears_of_Steel_in_4k_-_Official_Blender_Foundation_release.webm/Tears_of_Steel_in_4k_-_Official_Blender_Foundation_release.webm', [1440, 1080, 720, 480])
+        },
+        {
+            title: 'Elephants Dream (2006)',
+            subtitle: 'Фантастика, 11 хв · CC BY · обери якість',
+            poster: 'https://commons.wikimedia.org/wiki/Special:FilePath/ElephantsDreamPoster.jpg?width=400',
+            variants: wikiVariants('a/a2/Elephants_Dream_%282006%29.webm/Elephants_Dream_%282006%29.webm', [1080, 720, 480])
+        },
+        {
+            title: 'Spring (2019)',
+            subtitle: 'Фентезі без слів, 8 хв · CC BY 4.0 · обери якість',
+            poster: 'https://commons.wikimedia.org/wiki/Special:FilePath/Spring_-_Blender_Open_Movie_poster.jpg?width=400',
+            variants: wikiVariants('a/a5/Spring_-_Blender_Open_Movie.webm/Spring_-_Blender_Open_Movie.webm', [1080, 720, 480])
         }
     ];
 
@@ -436,6 +448,84 @@
         }
     }
 
+
+    function cardHtml(item) {
+        var poster = item.poster
+            ? '<img src="' + item.poster + '" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display=\'none\'">'
+            : '';
+        return '<div class="kinosvit-card selector" style="display:inline-block;vertical-align:top;width:11em;margin:0.6em;cursor:pointer">' +
+            '<div style="width:11em;height:16em;border-radius:0.8em;overflow:hidden;background:linear-gradient(160deg,#234,#112);display:flex;align-items:center;justify-content:center;color:#fff;font-size:2em">' + poster + '<span style="position:absolute"></span></div>' +
+            '<div style="margin-top:0.5em;font-size:1.05em;line-height:1.25">' + item.title + '</div>' +
+            '<div style="opacity:0.65;font-size:0.9em;line-height:1.25">' + (item.subtitle || '') + '</div></div>';
+    }
+
+    function addComponent() {
+        if (!Lampa.Component || !Lampa.Component.add) return false;
+        function KinosvitComponent(object) {
+            var scroll = new Lampa.Scroll({ mask: true, over: true });
+            var html = $('<div style="padding:1.5em 2em"></div>');
+            this.create = function () {
+                html.append('<div style="font-size:2em;margin-bottom:0.4em">Kinosvit</div>');
+                html.append('<div style="font-size:1.3em;margin:0.8em 0 0.2em">Відкриті фільми · 4K / FHD</div>');
+                OPEN_FILMS.forEach(function (item) {
+                    var card = $(cardHtml(item));
+                    card.on('hover:enter', function () { filmMenu(item); });
+                    html.append(card);
+                });
+                html.append('<div style="font-size:1.3em;margin:1em 0 0.2em">Розділи</div>');
+                [
+                    { title: 'Класика онлайн', subtitle: 'Internet Archive', action: 'archive' },
+                    { title: 'Мій плейлист', subtitle: 'Твій M3U · 4K / FHD / HD', action: 'playlist' },
+                    { title: 'Мої посилання', subtitle: 'Додані тобою', action: 'mine' },
+                    { title: '★ Обране', subtitle: '', action: 'favs' },
+                    { title: 'Історія перегляду', subtitle: '', action: 'history' }
+                ].forEach(function (item) {
+                    var card = $(cardHtml(item));
+                    card.on('hover:enter', function () {
+                        if (item.action === 'archive') showSelect('Класика онлайн', ARCHIVE_CATS, archiveList);
+                        else if (item.action === 'playlist') myPlaylist();
+                        else if (item.action === 'mine') showFilms('Мої посилання', myLinks(), 'Поки порожньо: Налаштування → Kinosvit');
+                        else if (item.action === 'favs') showFilms('Обране', storageGet('moi_filmy_favs', []), 'В обраному поки порожньо');
+                        else showFilms('Історія перегляду', storageGet('moi_filmy_history', []), 'Історія порожня');
+                    });
+                    html.append(card);
+                });
+                scroll.append(html);
+                return scroll.render();
+            };
+            this.start = function () {
+                Lampa.Controller.add('content', {
+                    toggle: function () {
+                        Lampa.Controller.collectionSet(scroll.render());
+                        Lampa.Controller.collectionFocus(false, scroll.render());
+                    },
+                    left: function () { if (Navigator.canmove('left')) Navigator.move('left'); else Lampa.Controller.toggle('menu'); },
+                    right: function () { Navigator.move('right'); },
+                    up: function () { Navigator.move('up'); },
+                    down: function () { Navigator.move('down'); },
+                    back: function () { Lampa.Activity.backward(); }
+                });
+                Lampa.Controller.toggle('content');
+            };
+            this.pause = function () {};
+            this.stop = function () {};
+            this.render = function () { return scroll.render(); };
+            this.destroy = function () { scroll.destroy(); html.remove(); };
+        }
+        Lampa.Component.add('kinosvit', KinosvitComponent);
+        return true;
+    }
+
+    function openScreen() {
+        try {
+            if (addComponent() && Lampa.Activity && Lampa.Activity.push) {
+                Lampa.Activity.push({ url: '', title: 'Kinosvit', component: 'kinosvit', page: 1 });
+                return;
+            }
+        } catch (e) {}
+        openMain();
+    }
+
     function startPlugin() {
         if (!window.Lampa) return;
         try {
@@ -454,10 +544,10 @@
         addCardButton();
 
         if (Lampa.Menu && Lampa.Menu.addButton) {
-            Lampa.Menu.addButton(LOGO, 'Kinosvit', openMain);
+            Lampa.Menu.addButton(LOGO, 'Kinosvit', openScreen);
         } else if (window.$) {
             var btn = $('<li class="menu__item selector"><div class="menu__text">Kinosvit</div></li>');
-            btn.on('hover:enter', openMain);
+            btn.on('hover:enter', openScreen);
             $('.menu .menu__list').eq(0).append(btn);
         }
     }
