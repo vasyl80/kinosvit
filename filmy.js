@@ -1,5 +1,5 @@
 /*
- * Kinosvit — особистий плагін для Lampa, версія 0.13
+ * Kinosvit — особистий плагін для Lampa, версія 0.14
  * Для Geotex GTX-R10i Pro (Lampa 1.14.1).
  *
  * Один плагін замість зоопарку:
@@ -15,7 +15,7 @@
     if (window.plugin_moi_filmy_ready) return;
     window.plugin_moi_filmy_ready = true;
 
-    var VERSION = '0.13';
+    var VERSION = '0.14';
     var ARCHIVE = 'https://archive.org';
 
     function wikiVariants(path, heights) {
@@ -42,7 +42,7 @@
             variants: wikiVariants('f/f1/Sintel_movie_4K.webm/Sintel_movie_4K.webm', [1440, 1080, 720, 480])
         },
         {
-            title: 'Tears of Steel (2012)', poster: 'https://commons.wikimedia.org/wiki/Special:FilePath/Tears_of_Steel_poster.jpg?width=400',
+            title: 'Tears of Steel (2012)', poster: 'https://commons.wikimedia.org/wiki/Special:FilePath/Tos-poster.png?width=400',
             subtitle: 'Фантастика, 12 хв · CC BY 3.0 · обери якість',
             variants: wikiVariants('1/10/Tears_of_Steel_in_4k_-_Official_Blender_Foundation_release.webm/Tears_of_Steel_in_4k_-_Official_Blender_Foundation_release.webm', [1440, 1080, 720, 480])
         },
@@ -55,7 +55,7 @@
         {
             title: 'Spring (2019)',
             subtitle: 'Фентезі без слів, 8 хв · CC BY 4.0 · обери якість',
-            poster: 'https://commons.wikimedia.org/wiki/Special:FilePath/Spring_-_Blender_Open_Movie_poster.jpg?width=400',
+            poster: 'https://commons.wikimedia.org/wiki/Special:FilePath/Spring2019AlphaPosterBlender.jpg?width=400',
             variants: wikiVariants('a/a5/Spring_-_Blender_Open_Movie.webm/Spring_-_Blender_Open_Movie.webm', [1080, 720, 480])
         }
     ];
@@ -451,12 +451,12 @@
 
     function cardHtml(item) {
         var poster = item.poster
-            ? '<img src="' + item.poster + '" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display=\'none\'">'
-            : '';
-        return '<div class="kinosvit-card selector" style="display:inline-block;vertical-align:top;width:11em;margin:0.6em;cursor:pointer">' +
-            '<div style="width:11em;height:16em;border-radius:0.8em;overflow:hidden;background:linear-gradient(160deg,#234,#112);display:flex;align-items:center;justify-content:center;color:#fff;font-size:2em">' + poster + '<span style="position:absolute"></span></div>' +
-            '<div style="margin-top:0.5em;font-size:1.05em;line-height:1.25">' + item.title + '</div>' +
-            '<div style="opacity:0.65;font-size:0.9em;line-height:1.25">' + (item.subtitle || '') + '</div></div>';
+            ? '<img src="' + item.poster + '" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display=\'none\'">'
+            : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:1.4em;padding:0.5em;text-align:center">' + item.title + '</div>';
+        return '<div class="kinosvit-card selector" style="flex:0 0 15%;max-width:15%;margin:0 0.7% 1.2em;cursor:pointer;box-sizing:border-box">' +
+            '<div style="width:100%;aspect-ratio:2/3;border-radius:0.7em;overflow:hidden;background:linear-gradient(160deg,#234,#112)">' + poster + '</div>' +
+            '<div style="margin-top:0.45em;font-size:1em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + item.title + '</div>' +
+            '<div style="opacity:0.65;font-size:0.85em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (item.subtitle || '') + '</div></div>';
     }
 
     function addComponent() {
@@ -467,12 +467,15 @@
             this.create = function () {
                 html.append('<div style="font-size:2em;margin-bottom:0.4em">Kinosvit</div>');
                 html.append('<div style="font-size:1.3em;margin:0.8em 0 0.2em">Відкриті фільми · 4K / FHD</div>');
+                var row1 = $('<div style="display:flex;flex-wrap:wrap"></div>');
                 OPEN_FILMS.forEach(function (item) {
                     var card = $(cardHtml(item));
                     card.on('hover:enter', function () { filmMenu(item); });
-                    html.append(card);
+                    row1.append(card);
                 });
+                html.append(row1);
                 html.append('<div style="font-size:1.3em;margin:1em 0 0.2em">Розділи</div>');
+                var row2 = $('<div style="display:flex;flex-wrap:wrap"></div>');
                 [
                     { title: 'Класика онлайн', subtitle: 'Internet Archive', action: 'archive' },
                     { title: 'Мій плейлист', subtitle: 'Твій M3U · 4K / FHD / HD', action: 'playlist' },
@@ -488,8 +491,9 @@
                         else if (item.action === 'favs') showFilms('Обране', storageGet('moi_filmy_favs', []), 'В обраному поки порожньо');
                         else showFilms('Історія перегляду', storageGet('moi_filmy_history', []), 'Історія порожня');
                     });
-                    html.append(card);
+                    row2.append(card);
                 });
+                html.append(row2);
                 scroll.append(html);
                 return scroll.render();
             };
