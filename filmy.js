@@ -1,5 +1,5 @@
 /*
- * Kinosvit — особистий плагін для Lampa, версія 0.20
+ * Kinosvit — особистий плагін для Lampa, версія 0.21
  * Для Geotex GTX-R10i Pro (Lampa 1.14.1).
  *
  * Один плагін замість зоопарку:
@@ -15,7 +15,7 @@
     if (window.plugin_moi_filmy_ready) return;
     window.plugin_moi_filmy_ready = true;
 
-    var VERSION = '0.20';
+    var VERSION = '0.21';
     var ARCHIVE = 'https://archive.org';
 
     function wikiVariants(path, heights) {
@@ -57,6 +57,60 @@
             subtitle: 'Фентезі без слів, 8 хв · CC BY 4.0 · обери якість',
             poster: 'https://commons.wikimedia.org/wiki/Special:FilePath/Spring2019AlphaPosterBlender.jpg?width=400',
             variants: wikiVariants('a/a5/Spring_-_Blender_Open_Movie.webm/Spring_-_Blender_Open_Movie.webm', [1080, 720, 480])
+        },
+        {
+            title: 'Charge / Заряд (2022)', icon: '🤖',
+            subtitle: 'Фантастика, 4 хв · укр. субтитри · CC BY 4.0',
+            poster: 'https://commons.wikimedia.org/wiki/Special:FilePath/Charge-movie_poster.jpg?width=400',
+            subtitles: [{ label: 'Українські', url: 'https://commons.wikimedia.org/w/index.php?title=TimedText:Charge_-_Blender_Open_Movie-full_movie.webm.uk.srt&action=raw' }],
+            variants: wikiVariants('7/7a/Charge_-_Blender_Open_Movie-full_movie.webm/Charge_-_Blender_Open_Movie-full_movie.webm', [2160, 1440, 1080, 720, 480])
+        },
+        {
+            title: 'SINGULARITY (2026)', icon: '🚀',
+            subtitle: 'Фантастика, космос, 7 хв · CC BY 4.0',
+            variants: wikiVariants('f/f2/SINGULARITY_-_Blender_Open_Movie-full_movie.webm/SINGULARITY_-_Blender_Open_Movie-full_movie.webm', [1080, 480])
+        },
+        {
+            title: 'Cosmos Laundromat (2015)', icon: '🐑',
+            subtitle: 'Фантастика/фентезі, 12 хв · 13+ · CC',
+            poster: 'https://commons.wikimedia.org/wiki/Special:FilePath/CosmosLaundromatPoster.jpg?width=400',
+            variants: wikiVariants('3/36/Cosmos_Laundromat_-_First_Cycle_-_Official_Blender_Foundation_release.webm/Cosmos_Laundromat_-_First_Cycle_-_Official_Blender_Foundation_release.webm', [1080, 720, 480])
+        },
+        {
+            title: 'Sprite Fright (2021)', icon: '🍄',
+            subtitle: 'Фентезі-горор комедія, 11 хв · CC BY 4.0',
+            poster: 'https://commons.wikimedia.org/wiki/Special:FilePath/Sprite_Fright-movie_poster.jpg?width=400',
+            variants: wikiVariants('7/76/Sprite_Fright_-_Blender_Open_Movie-full_movie.webm/Sprite_Fright_-_Blender_Open_Movie-full_movie.webm', [1080, 720, 480])
+        },
+        {
+            title: 'Wing It! (2023)', icon: '🐶',
+            subtitle: 'Комедія без слів, 4 хв · CC BY 4.0',
+            variants: wikiVariants('3/38/WING_IT%21_-_Blender_Open_Movie-full_movie.webm/WING_IT%21_-_Blender_Open_Movie-full_movie.webm', [1080, 720, 480])
+        },
+        {
+            title: 'Coffee Run (2020)', icon: '☕',
+            subtitle: 'Часова петля, 3 хв · CC BY 4.0',
+            variants: wikiVariants('3/3f/Coffee_Run_-_Blender_Open_Movie-full_movie.webm/Coffee_Run_-_Blender_Open_Movie-full_movie.webm', [1080, 720, 480])
+        },
+        {
+            title: 'Glass Half (2015)', icon: '🎨',
+            subtitle: 'Сюрреалістична комедія, 3 хв · CC BY 4.0',
+            variants: wikiVariants('0/02/Glass_Half_-_Blender_Open_Movie-full_movie.webm/Glass_Half_-_Blender_Open_Movie-full_movie.webm', [1080, 480])
+        },
+        {
+            title: 'Hero (2018)', icon: '✏️',
+            subtitle: 'Фентезі, 4 хв · CC BY 4.0',
+            variants: wikiVariants('a/a9/HERO_-_Blender_Open_Movie-full_movie.webm/HERO_-_Blender_Open_Movie-full_movie.webm', [1080, 480])
+        },
+        {
+            title: 'The Daily Dweebs (2017)', icon: '👾',
+            subtitle: 'Комедія, монстрики, 1 хв · CC BY 4.0',
+            variants: wikiVariants('b/b2/The_Daily_Dweebs_-_Blender_Open_Movie-full_movie.webm/The_Daily_Dweebs_-_Blender_Open_Movie-full_movie.webm', [2160, 1440, 1080, 720, 480])
+        },
+        {
+            title: 'Caminandes: Gran Dillama (2013)', icon: '🦙',
+            subtitle: 'Комедія без слів, 2 хв · CC BY-SA 3.0',
+            variants: wikiVariants('7/7c/Caminandes_-_Gran_Dillama_-_Blender_Foundation%27s_new_Open_Movie.webm/Caminandes_-_Gran_Dillama_-_Blender_Foundation%27s_new_Open_Movie.webm', [1080, 720, 480])
         }
     ];
 
@@ -109,6 +163,7 @@
         remember(item);
         var obj = { url: item.url, title: item.title };
         if (item.qualities && Object.keys(item.qualities).length) obj.quality = item.qualities;
+        if (item.subtitles && item.subtitles.length) obj.subtitles = item.subtitles;
         Lampa.Player.play(obj);
     }
 
@@ -191,7 +246,7 @@
             var qualities = {};
             item.variants.forEach(function (v) { if (!qualities[v.quality]) qualities[v.quality] = v.url; });
             showSelect(item.title + ' · формат і якість', item.variants, function (file) {
-                playDirect({ title: item.title, subtitle: item.subtitle, url: file.url, qualities: qualities });
+                playDirect({ title: item.title, subtitle: item.subtitle, url: file.url, qualities: qualities, subtitles: item.subtitles });
             });
         }
         else if ((item.archiveId || item.archiveIds) && !item.url) playArchive(item);
