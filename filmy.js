@@ -1,5 +1,5 @@
 /*
- * Kinosvit — особистий плагін для Lampa, версія 0.23
+ * Kinosvit — особистий плагін для Lampa, версія 0.24
  * Для Geotex GTX-R10i Pro (Lampa 1.14.1).
  *
  * Один плагін замість зоопарку:
@@ -15,7 +15,7 @@
     if (window.plugin_moi_filmy_ready) return;
     window.plugin_moi_filmy_ready = true;
 
-    var VERSION = '0.23';
+    var VERSION = '0.24';
     var ARCHIVE = 'https://archive.org';
 
     function wikiVariants(path, heights) {
@@ -140,15 +140,51 @@
     }
 
     function showSelect(title, items, onSelect) {
-        Lampa.Select.show({
-            title: title,
-            items: items,
-            onSelect: function (item) {
-                Lampa.Select.close();
-                if (item) onSelect(item);
-            },
-            onBack: backToContent
+        var oldPanel = document.getElementById('kinosvit-select');
+        if (oldPanel) oldPanel.remove();
+        var panel = document.createElement('div');
+        panel.id = 'kinosvit-select';
+        panel.style.cssText = 'position:fixed;top:0;right:0;width:42%;height:100%;background:rgba(20,26,36,0.97);z-index:9999;padding:2em;box-sizing:border-box;overflow-y:auto;color:#fff';
+        var html = '<div style="font-size:1.6em;margin-bottom:1em">' + title + '</div>';
+        items.forEach(function (item, i) {
+            html += '<div class="kinosvit-select-item" data-i="' + i + '" style="padding:0.9em 1em;margin-bottom:0.4em;border-radius:0.5em;cursor:pointer">' +
+                '<div style="font-size:1.25em">' + (item.icon ? item.icon + ' ' : '') + item.title + '</div>' +
+                (item.subtitle ? '<div style="opacity:0.65;margin-top:0.2em">' + item.subtitle + '</div>' : '') + '</div>';
         });
+        panel.innerHTML = html;
+        document.body.appendChild(panel);
+        var index = 0;
+        var rows = panel.querySelectorAll('.kinosvit-select-item');
+        function paint() {
+            rows.forEach(function (row, i) {
+                row.style.background = i === index ? '#e53935' : 'rgba(255,255,255,0.06)';
+            });
+            if (rows[index] && rows[index].scrollIntoView) rows[index].scrollIntoView({ block: 'center' });
+        }
+        function close() {
+            document.removeEventListener('keydown', handler, true);
+            panel.remove();
+        }
+        function choose(i) {
+            var item = items[i];
+            close();
+            if (item) onSelect(item);
+        }
+        function handler(e) {
+            var k = e.keyCode || e.which;
+            if (k === 38) { index = Math.max(0, index - 1); paint(); }
+            else if (k === 40) { index = Math.min(items.length - 1, index + 1); paint(); }
+            else if (k === 13) { choose(index); }
+            else if (k === 27 || k === 461 || k === 8) { close(); backToContent(); }
+            else return;
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        rows.forEach(function (row, i) {
+            row.addEventListener('click', function () { choose(i); });
+        });
+        document.addEventListener('keydown', handler, true);
+        paint();
     }
 
     function remember(item) {
@@ -605,7 +641,7 @@
                 }
                 setTimeout(function () { setFocus(0); }, 100);
                 keyHandler = function (e) {
-                    if (document.querySelector('.selectbox')) return;
+                    if (document.getElementById('kinosvit-select')) return;
                     var k = e.keyCode || e.which;
                     if (k === 37) { moveFocus('left'); e.preventDefault(); }
                     else if (k === 39) { moveFocus('right'); e.preventDefault(); }
