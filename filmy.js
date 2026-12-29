@@ -1,5 +1,5 @@
 /*
- * Kinosvit — особистий плагін для Lampa, версія 0.21
+ * Kinosvit — особистий плагін для Lampa, версія 0.22
  * Для Geotex GTX-R10i Pro (Lampa 1.14.1).
  *
  * Один плагін замість зоопарку:
@@ -15,7 +15,7 @@
     if (window.plugin_moi_filmy_ready) return;
     window.plugin_moi_filmy_ready = true;
 
-    var VERSION = '0.21';
+    var VERSION = '0.22';
     var ARCHIVE = 'https://archive.org';
 
     function wikiVariants(path, heights) {
@@ -577,24 +577,61 @@
                 html.append(row2);
                 return html;
             };
+            var focusIndex = 0;
+            var keyHandler = null;
+            function cards() { return html.find('.kinosvit-card'); }
+            function setFocus(i) {
+                var list = cards();
+                if (!list.length) return;
+                focusIndex = Math.max(0, Math.min(i, list.length - 1));
+                list.removeClass('focus kinosvit-focused');
+                var el = list.eq(focusIndex);
+                el.addClass('focus kinosvit-focused');
+                if (el[0] && el[0].scrollIntoView) el[0].scrollIntoView({ block: 'center' });
+            }
+            function moveFocus(dir) {
+                var perRow = 7;
+                if (dir === 'left') setFocus(focusIndex - 1);
+                else if (dir === 'right') setFocus(focusIndex + 1);
+                else if (dir === 'up') setFocus(focusIndex - perRow);
+                else if (dir === 'down') setFocus(focusIndex + perRow);
+            }
             this.start = function () {
-                Lampa.Controller.add('content', {
-                    toggle: function () {
-                        Lampa.Controller.collectionSet(html);
-                        Lampa.Controller.collectionFocus(false, html);
-                    },
-                    left: function () { if (Navigator.canmove('left')) Navigator.move('left'); else Lampa.Controller.toggle('menu'); },
-                    right: function () { Navigator.move('right'); },
-                    up: function () { Navigator.move('up'); html[0].scrollTop -= 300; },
-                    down: function () { Navigator.move('down'); html[0].scrollTop += 300; },
-                    back: function () { Lampa.Activity.backward(); }
-                });
-                Lampa.Controller.toggle('content');
+                if (!document.getElementById('kinosvit-focus-style')) {
+                    var st = document.createElement('style');
+                    st.id = 'kinosvit-focus-style';
+                    st.textContent = '.kinosvit-card.kinosvit-focused{outline:0.25em solid #e53935;outline-offset:0.15em;border-radius:0.7em}';
+                    document.head.appendChild(st);
+                }
+                setTimeout(function () { setFocus(0); }, 100);
+                keyHandler = function (e) {
+                    var k = e.keyCode || e.which;
+                    if (k === 37) { moveFocus('left'); e.preventDefault(); }
+                    else if (k === 39) { moveFocus('right'); e.preventDefault(); }
+                    else if (k === 38) { moveFocus('up'); e.preventDefault(); }
+                    else if (k === 40) { moveFocus('down'); e.preventDefault(); }
+                    else if (k === 13) { cards().eq(focusIndex).trigger('hover:enter'); e.preventDefault(); }
+                };
+                document.addEventListener('keydown', keyHandler, true);
+                try {
+                    Lampa.Controller.add('content', {
+                        toggle: function () {
+                            try { Lampa.Controller.collectionSet(html); Lampa.Controller.collectionFocus(false, html); } catch (e) {}
+                            setFocus(focusIndex);
+                        },
+                        left: function () { moveFocus('left'); },
+                        right: function () { moveFocus('right'); },
+                        up: function () { moveFocus('up'); },
+                        down: function () { moveFocus('down'); },
+                        back: function () { Lampa.Activity.backward(); }
+                    });
+                    Lampa.Controller.toggle('content');
+                } catch (e) {}
             };
             this.pause = function () {};
             this.stop = function () {};
             this.render = function () { return html; };
-            this.destroy = function () { html.remove(); };
+            this.destroy = function () { if (keyHandler) document.removeEventListener('keydown', keyHandler, true); html.remove(); };
         }
         Lampa.Component.add('kinosvit', KinosvitComponent);
         return true;
