@@ -1,5 +1,5 @@
 /*
- * Kinosvit — особистий плагін для Lampa, версія 0.22
+ * Kinosvit — особистий плагін для Lampa, версія 0.23
  * Для Geotex GTX-R10i Pro (Lampa 1.14.1).
  *
  * Один плагін замість зоопарку:
@@ -15,12 +15,12 @@
     if (window.plugin_moi_filmy_ready) return;
     window.plugin_moi_filmy_ready = true;
 
-    var VERSION = '0.22';
+    var VERSION = '0.23';
     var ARCHIVE = 'https://archive.org';
 
     function wikiVariants(path, heights) {
         return heights.map(function (h) {
-            var q = h >= 2000 ? '4K' : h >= 1000 ? 'FHD' : h >= 700 ? 'HD' : h + 'p';
+            var q = h >= 2000 ? '4K' : h >= 1400 ? '2K' : h >= 1000 ? 'FHD' : h >= 700 ? 'HD' : h + 'p';
             return {
                 title: q + ' · ' + h + 'p · WEBM',
                 subtitle: 'Wikimedia Commons · відкритий файл',
@@ -605,6 +605,7 @@
                 }
                 setTimeout(function () { setFocus(0); }, 100);
                 keyHandler = function (e) {
+                    if (document.querySelector('.selectbox')) return;
                     var k = e.keyCode || e.which;
                     if (k === 37) { moveFocus('left'); e.preventDefault(); }
                     else if (k === 39) { moveFocus('right'); e.preventDefault(); }
