@@ -1,5 +1,5 @@
 /*
- * Kinosvit — особистий плагін для Lampa, версія 0.19
+ * Kinosvit — особистий плагін для Lampa, версія 0.20
  * Для Geotex GTX-R10i Pro (Lampa 1.14.1).
  *
  * Один плагін замість зоопарку:
@@ -15,7 +15,7 @@
     if (window.plugin_moi_filmy_ready) return;
     window.plugin_moi_filmy_ready = true;
 
-    var VERSION = '0.19';
+    var VERSION = '0.20';
     var ARCHIVE = 'https://archive.org';
 
     function wikiVariants(path, heights) {
@@ -256,7 +256,7 @@
             var name = parts[0].trim();
             var url = parts[1].trim();
             var quality = (parts[2] || '').trim();
-            if (!name || url.indexOf('http') !== 0) return;
+            if (!name || (url.indexOf('http') !== 0 && url.toLowerCase().indexOf('magnet:') !== 0)) return;
             items.push({ title: name, subtitle: quality ? quality + ' · моє посилання' : 'моє посилання', url: url });
         });
         return items;
@@ -391,7 +391,7 @@
                 param: { name: 'kinosvit_edit_links', type: 'button', default: '' },
                 field: {
                     name: 'Мої посилання на фільми',
-                    description: 'Натисни, щоб вписати: Назва | https://.../film.mp4 | FHD'
+                    description: 'Натисни, щоб вписати: Назва | https://.../film.mp4 або magnet:?xt=... | FHD'
                 },
                 onChange: function () {
                     editText('Мої посилання', 'moi_filmy_my_links', 'Посилання збережено');
