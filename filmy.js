@@ -1,5 +1,5 @@
 /*
- * Kinosvit — особистий плагін для Lampa, версія 0.24
+ * Kinosvit — особистий плагін для Lampa, версія 0.25
  * Для Geotex GTX-R10i Pro (Lampa 1.14.1).
  *
  * Один плагін замість зоопарку:
@@ -15,7 +15,7 @@
     if (window.plugin_moi_filmy_ready) return;
     window.plugin_moi_filmy_ready = true;
 
-    var VERSION = '0.24';
+    var VERSION = '0.25';
     var ARCHIVE = 'https://archive.org';
 
     function wikiVariants(path, heights) {
@@ -145,7 +145,7 @@
         var panel = document.createElement('div');
         panel.id = 'kinosvit-select';
         panel.style.cssText = 'position:fixed;top:0;right:0;width:42%;height:100%;background:rgba(20,26,36,0.97);z-index:9999;padding:2em;box-sizing:border-box;overflow-y:auto;color:#fff';
-        var html = '<div style="font-size:1.6em;margin-bottom:1em">' + title + '</div>';
+        var html = '<div style="font-size:1.6em;margin-bottom:0.3em">' + title + '</div><div style="opacity:0.6;margin-bottom:1em">← або Назад — закрити</div>';
         items.forEach(function (item, i) {
             html += '<div class="kinosvit-select-item" data-i="' + i + '" style="padding:0.9em 1em;margin-bottom:0.4em;border-radius:0.5em;cursor:pointer">' +
                 '<div style="font-size:1.25em">' + (item.icon ? item.icon + ' ' : '') + item.title + '</div>' +
@@ -175,7 +175,7 @@
             if (k === 38) { index = Math.max(0, index - 1); paint(); }
             else if (k === 40) { index = Math.min(items.length - 1, index + 1); paint(); }
             else if (k === 13) { choose(index); }
-            else if (k === 27 || k === 461 || k === 8) { close(); backToContent(); }
+            else if (k === 27 || k === 461 || k === 8 || k === 4 || k === 10009 || k === 37) { close(); backToContent(); }
             else return;
             e.preventDefault();
             e.stopPropagation();
